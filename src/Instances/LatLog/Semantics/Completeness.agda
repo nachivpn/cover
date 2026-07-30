@@ -143,12 +143,24 @@ reflect (a ∨ b) = fun λ n → branch n (leaf (_ `, a)) (leaf (_ `, b)) ,
 -- Completeness --
 ------------------
 
-idEnv : ∀ Γ → ⟦ Γ ⟧c .𝒳 ₀ Γ
-idEnv []       = _
-idEnv (Γ `, a) = wk (⟦ Γ ⟧c .𝒳) freshWk (idEnv Γ) , reflect a .apply (hyp zero)
+data Env : Ctx → Ctx → Set where
+  nil  : Env Γ []
+  cons : Env Γ Δ → Var Γ a → Env Γ (Δ `, a)
+
+wkEnv : Env Γ Δ → Env (Γ `, a) Δ
+wkEnv nil        = nil
+wkEnv (cons e x) = cons (wkEnv e) (succ x)
+
+idEnv[_] : ∀ Γ → Env Γ Γ
+idEnv[ [] ]     = nil
+idEnv[ Γ `, a ] = cons (wkEnv idEnv[ Γ ]) zero
+
+reflectEnv : Env Γ Δ → ⟦ Δ ⟧c .𝒳 ₀ Γ
+reflectEnv nil        = _
+reflectEnv (cons e x) = reflectEnv e , reflect _ .apply (hyp x)
 
 quot : (⟦ Γ ⟧c →̇₊ ⟦ a ⟧) → Γ ⊢ a
-quot {Γ} {a} f = reify a .apply (f .apply (idEnv Γ))
+quot {Γ} {a} f = reify a .apply (f .apply (reflectEnv idEnv[ Γ ]))
 
 completeness : Γ ⊨ₐ a → Γ ⊢ a
 completeness f = quot (f ℛ (Tm₊ ∘ 𝕡))
