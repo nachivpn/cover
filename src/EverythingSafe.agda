@@ -89,9 +89,12 @@ open import Instances.Maybe
 open import Instances.Err
 
 -- Simply-typed program calculus (based on LatLog)
+-- with a strong equational theory modelled by coproducts
 open import Instances.LatLog.STPC.Calculus
 open import Instances.LatLog.STPC.Strong.Conversion
 open import Instances.LatLog.STPC.Strong.Semantics.Categorical
 
+-- with a weaker ("moderate") equational theory
 open import Instances.LatLog.STPC.Moderate.Conversion
 open import Instances.LatLog.STPC.Moderate.NbE
+open import Instances.LatLog.STPC.Moderate.Semantics.Categorical
