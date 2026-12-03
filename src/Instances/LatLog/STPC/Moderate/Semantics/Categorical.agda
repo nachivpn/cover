@@ -22,7 +22,7 @@ module Interpretation {𝒞} (ℳ : STPCModel 𝒞) where
   ⟦ 𝟙 ⟧     = 𝟙'
   ⟦ 𝟘 ⟧     = 𝟘'
   ⟦ a × b ⟧ = ⟦ a ⟧ ×' ⟦ b ⟧
-  ⟦ a ＋ b ⟧ = ⟦ a ⟧ ＋' ⟦ b ⟧
+  ⟦ a + b ⟧ = ⟦ a ⟧ +' ⟦ b ⟧
 
   ⟦_⟧ᶜ : Ctx → Obj
   ⟦ [] ⟧ᶜ     = 𝟙'
@@ -71,12 +71,12 @@ module Interpretation {𝒞} (ℳ : STPCModel 𝒞) where
     = red-×1'
   eval-pres-≈ red-×2
     = red-×2'
-  eval-pres-≈ (red-＋1 t u u')
+  eval-pres-≈ (red-+1 t u u')
     = let open EqReasoning hom-setoid in begin
       [ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] ∘ i₁ ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
       ([ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] ∘ i₁) ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ red-＋1′ ⟩
+        ≈⟨ ∘-resp-≈ˡ red-+1′ ⟩
       (eval u ∘ ⟨ ! , id ⟩) ∘ eval t
         ≈⟨ ∘-assoc ⟩
       eval u ∘ (⟨ ! , id ⟩ ∘ eval t)
@@ -87,12 +87,12 @@ module Interpretation {𝒞} (ℳ : STPCModel 𝒞) where
         ≈˘⟨ eval-resp-∘ ([] `, t) u ⟩
       eval (substTm ([] `, t) u)
         ∎
-  eval-pres-≈ (red-＋2 t u u')
+  eval-pres-≈ (red-+2 t u u')
     = let open EqReasoning hom-setoid in begin
       [ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] ∘ i₂ ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
       ([ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] ∘ i₂) ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ red-＋2′ ⟩
+        ≈⟨ ∘-resp-≈ˡ red-+2′ ⟩
       (eval u' ∘ ⟨ ! , id ⟩) ∘ eval t
         ≈⟨ ∘-assoc ⟩
       eval u' ∘ (⟨ ! , id ⟩ ∘ eval t)
@@ -109,12 +109,12 @@ module Interpretation {𝒞} (ℳ : STPCModel 𝒞) where
     = ≈'-trans (≈'-sym identityˡ) (∘-resp-≈ˡ exp-𝟘′)
   eval-pres-≈ (exp-× t)
     = ≈'-sym (×'-unique ≈'-refl ≈'-refl)
-  eval-pres-≈ (exp-＋ t)
+  eval-pres-≈ (exp-+ t)
     = let open EqReasoning hom-setoid in begin
       eval t
         ≈⟨ ≈'-sym identityˡ ⟩
       id ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ exp-＋′ ⟩
+        ≈⟨ ∘-resp-≈ˡ exp-+′ ⟩
       [ i₁ , i₂ ] ∘ eval t
         ≈⟨ ∘-resp-≈ˡ ([]-cong₂ (≈'-sym identityʳ) (≈'-sym identityʳ)) ⟩
       [ i₁ ∘ id , i₂ ∘ id ] ∘ eval t
@@ -123,42 +123,42 @@ module Interpretation {𝒞} (ℳ : STPCModel 𝒞) where
         ≈⟨ ∘-resp-≈ˡ ([]-cong₂ ∘-assoc˘ ∘-assoc˘) ⟩
       [ (i₁ ∘ π₂) ∘ _ , (i₂ ∘ π₂) ∘ _ ] ∘ eval t
         ∎
-  eval-pres-≈ {t = abort (match t u u')} per-＋-𝟘
+  eval-pres-≈ {t = abort (match t u u')} per-+-𝟘
     = let open EqReasoning hom-setoid in begin
       ¡ ∘ [ eval u ∘ _ , eval u' ∘ _ ] ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
       (¡ ∘ [ eval u ∘ _ , eval u' ∘ _ ]) ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ per-＋-𝟘′ ⟩
+        ≈⟨ ∘-resp-≈ˡ per-+-𝟘′ ⟩
       [ ¡ ∘ eval u ∘ _ , ¡ ∘ eval u' ∘ _ ] ∘ eval t
         ≈⟨ ∘-resp-≈ˡ ([]-cong₂ ∘-assoc˘ ∘-assoc˘) ⟩
       [ (¡ ∘ eval u) ∘ _ , (¡ ∘ eval u') ∘ _ ] ∘ eval t
         ∎
-  eval-pres-≈ {t = fst (match t u u')} per-＋-×1
+  eval-pres-≈ {t = fst (match t u u')} per-+-×1
     = let open EqReasoning hom-setoid in begin
       π₁ ∘ [ eval u ∘ _ , eval u' ∘ _ ] ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
       (π₁ ∘ [ eval u ∘ _ , eval u' ∘ _ ]) ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ per-＋-×1′ ⟩
+        ≈⟨ ∘-resp-≈ˡ per-+-×1′ ⟩
       [ π₁ ∘ eval u ∘ _ , π₁ ∘ eval u' ∘ _ ] ∘ eval t
         ≈⟨ ∘-resp-≈ˡ ([]-cong₂ ∘-assoc˘ ∘-assoc˘) ⟩
       [ (π₁ ∘ eval u) ∘ _ , (π₁ ∘ eval u') ∘ _ ] ∘ eval t
         ∎
-  eval-pres-≈ {t = snd (match t u u')} per-＋-×2
+  eval-pres-≈ {t = snd (match t u u')} per-+-×2
     = let open EqReasoning hom-setoid in begin
       π₂ ∘ [ eval u ∘ _ , eval u' ∘ _ ] ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
       (π₂ ∘ [ eval u ∘ _ , eval u' ∘ _ ]) ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ per-＋-×2′ ⟩
+        ≈⟨ ∘-resp-≈ˡ per-+-×2′ ⟩
       [ π₂ ∘ eval u ∘ _ , π₂ ∘ eval u' ∘ _ ] ∘ eval t
         ≈⟨ ∘-resp-≈ˡ ([]-cong₂ ∘-assoc˘ ∘-assoc˘) ⟩
       [ (π₂ ∘ eval u) ∘ _ , (π₂ ∘ eval u') ∘ _ ] ∘ eval t
         ∎
-  eval-pres-≈ {t = match (match t t₁ t₂) u u'} per-＋-＋
+  eval-pres-≈ {t = match (match t t₁ t₂) u u'} per-+-+
     = let open EqReasoning hom-setoid in begin
       [ eval u ∘ _ , eval u' ∘ _ ] ∘ [ eval t₁ ∘ _ , eval t₂ ∘ _ ] ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
       ([ eval u ∘ _ , eval u' ∘ _ ] ∘ [ eval t₁ ∘ _ , eval t₂ ∘ _ ]) ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ per-＋-＋′ ⟩
+        ≈⟨ ∘-resp-≈ˡ per-+-+′ ⟩
       [ [ eval u ∘ _ , eval u' ∘ _ ] ∘ eval t₁ ∘ _
       , [ eval u ∘ _ , eval u' ∘ _ ] ∘ eval t₂ ∘ _
       ] ∘ eval t
@@ -191,12 +191,12 @@ module Interpretation {𝒞} (ℳ : STPCModel 𝒞) where
         ≈⟨ ∘-resp-≈ˡ per-𝟘-×2′ ⟩
       ¡ ∘ eval t
         ∎
-  eval-pres-≈ {t = match (abort t) u u'} per-𝟘-＋
+  eval-pres-≈ {t = match (abort t) u u'} per-𝟘-+
     = let open EqReasoning hom-setoid in begin
       [ _ , _ ] ∘ ¡ ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
       (_ ∘ ¡) ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ per-𝟘-＋′ ⟩
+        ≈⟨ ∘-resp-≈ˡ per-𝟘-+′ ⟩
       ¡ ∘ eval t
         ∎
   eval-pres-≈ (con-abort t≈u)

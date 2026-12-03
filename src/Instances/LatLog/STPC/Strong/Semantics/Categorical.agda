@@ -23,14 +23,14 @@ module Interpretation {ℓ} (ℳ : StrongSTPCModel ℓ) where
     renaming (⊤ to 𝟙' ; _×_ to _×'_ ; unique to ×'-unique ; project₁ to red-×1' ; project₂ to red-×2')
     using (! ; !-unique ; ⟨_,_⟩ ; π₁ ; π₂ ; ⟨⟩-cong₂ ; ∘-distribʳ-⟨⟩) public
   open Cocartesian 𝒞-cocartesian
-    renaming (⊥ to 𝟘' ; _+_ to _＋'_ ; +-unique to ＋'-unique ; +-η to +'-η) public
+    renaming (⊥ to 𝟘' ; _+_ to _+'_ ; +-unique to +'-unique ; +-η to +'-η) public
 
   ⟦_⟧ : Ty → Obj
   ⟦ 𝕡 x ⟧   = Vι x
   ⟦ 𝟙 ⟧     = 𝟙'
   ⟦ 𝟘 ⟧     = 𝟘'
   ⟦ a × b ⟧ = ⟦ a ⟧ ×' ⟦ b ⟧
-  ⟦ a ＋ b ⟧ = ⟦ a ⟧ ＋' ⟦ b ⟧
+  ⟦ a + b ⟧ = ⟦ a ⟧ +' ⟦ b ⟧
 
   ⟦_⟧ᶜ : Ctx → Obj
   ⟦ [] ⟧ᶜ     = 𝟙'
@@ -91,11 +91,11 @@ module Interpretation {ℓ} (ℳ : StrongSTPCModel ℓ) where
         ∎
 
   -- key step: h ∘ [ x , y ]  ≋ [ h ∘ x , h ∘ y], for any h, x and y
-  comm-＋-lem : {G A₁ A₂ B C : Obj}
-    → (h : B ∼> C) (g₁ : 𝟙' ×' A₁ ∼> B) (g₂ : 𝟙' ×' A₂ ∼> B) (f : G ∼> A₁ ＋' A₂)
+  comm-+-lem : {G A₁ A₂ B C : Obj}
+    → (h : B ∼> C) (g₁ : 𝟙' ×' A₁ ∼> B) (g₂ : 𝟙' ×' A₂ ∼> B) (f : G ∼> A₁ +' A₂)
     → h ∘ [ g₁ ∘ ⟨ ! , id ⟩ , g₂ ∘ ⟨ ! , id ⟩ ] ∘ f
     ≋ [ (h ∘ g₁) ∘ ⟨ ! , id ⟩ , (h ∘ g₂) ∘ ⟨ ! , id ⟩ ] ∘ f
-  comm-＋-lem h g₁ g₂ f = let open EqReasoning hom-setoid in begin
+  comm-+-lem h g₁ g₂ f = let open EqReasoning hom-setoid in begin
       h ∘ [ g₁ ∘ ⟨ ! , id ⟩ , g₂ ∘ ⟨ ! , id ⟩ ] ∘ f
         ≈⟨ ∘-assoc˘ ⟩
       (h ∘ [ g₁ ∘ ⟨ ! , id ⟩ , g₂ ∘ ⟨ ! , id ⟩ ]) ∘ f
@@ -110,7 +110,7 @@ module Interpretation {ℓ} (ℳ : StrongSTPCModel ℓ) where
     = red-×1'
   eval-pres-≈ red-×2
     = red-×2'
-  eval-pres-≈ (red-＋1 t u u')
+  eval-pres-≈ (red-+1 t u u')
     = let open EqReasoning hom-setoid in begin
       [ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] ∘ i₁ ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
@@ -126,7 +126,7 @@ module Interpretation {ℓ} (ℳ : StrongSTPCModel ℓ) where
         ≈˘⟨ eval-resp-∘ ([] `, t) u ⟩
       eval (substTm ([] `, t) u)
         ∎
-  eval-pres-≈ (red-＋2 t u u')
+  eval-pres-≈ (red-+2 t u u')
     = let open EqReasoning hom-setoid in begin
       [ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] ∘ i₂ ∘ eval t
         ≈⟨ ∘-assoc˘ ⟩
@@ -148,12 +148,12 @@ module Interpretation {ℓ} (ℳ : StrongSTPCModel ℓ) where
     = ≋-sym (≋-trans (∘-resp-≈ˡ (¡-unique id)) identityˡ)
   eval-pres-≈ (exp-× t)
     = ≋-sym (×'-unique ≋-refl ≋-refl)
-  eval-pres-≈ (exp-＋ t)
+  eval-pres-≈ (exp-+ t)
     = let open EqReasoning hom-setoid in begin
       eval t
         ≈⟨ ≋-sym identityˡ ⟩
       id ∘ eval t
-        ≈⟨ ∘-resp-≈ˡ (≋-sym (＋'-unique identityˡ identityˡ)) ⟩
+        ≈⟨ ∘-resp-≈ˡ (≋-sym (+'-unique identityˡ identityˡ)) ⟩
       [ i₁ , i₂ ] ∘ eval t
         ≈⟨ ∘-resp-≈ˡ ([]-cong₂ (≋-sym identityʳ) (≋-sym identityʳ)) ⟩
       [ i₁ ∘ id , i₂ ∘ id ] ∘ eval t
@@ -162,30 +162,30 @@ module Interpretation {ℓ} (ℳ : StrongSTPCModel ℓ) where
         ≈⟨ ∘-resp-≈ˡ ([]-cong₂ ∘-assoc˘ ∘-assoc˘) ⟩
       [ (i₁ ∘ π₂) ∘ ⟨ ! , id ⟩ , (i₂ ∘ π₂) ∘ ⟨ ! , id ⟩ ] ∘ eval t
         ∎
-  eval-pres-≈ {t = abort (match t u u')} per-＋-𝟘
-    = comm-＋-lem ¡ (eval u) (eval u') (eval t)
-  eval-pres-≈ {t = fst (match t u u')} per-＋-×1
-    = comm-＋-lem π₁ (eval u) (eval u') (eval t)
-  eval-pres-≈ {t = snd (match t u u')} per-＋-×2
-    = comm-＋-lem π₂ (eval u) (eval u') (eval t)
-  eval-pres-≈ {t = match (match t t₁ t₂) u u'} per-＋-＋
-    = comm-＋-lem [ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] (eval t₁) (eval t₂) (eval t)
+  eval-pres-≈ {t = abort (match t u u')} per-+-𝟘
+    = comm-+-lem ¡ (eval u) (eval u') (eval t)
+  eval-pres-≈ {t = fst (match t u u')} per-+-×1
+    = comm-+-lem π₁ (eval u) (eval u') (eval t)
+  eval-pres-≈ {t = snd (match t u u')} per-+-×2
+    = comm-+-lem π₂ (eval u) (eval u') (eval t)
+  eval-pres-≈ {t = match (match t t₁ t₂) u u'} per-+-+
+    = comm-+-lem [ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] (eval t₁) (eval t₂) (eval t)
   eval-pres-≈ {t = abort (abort t)} per-𝟘-𝟘
     = comm-𝟘-lem ¡ (eval t)
   eval-pres-≈ {t = fst (abort t)} per-𝟘-×1
    = comm-𝟘-lem π₁ (eval t)
   eval-pres-≈ {t = snd (abort t)} per-𝟘-×2
     = comm-𝟘-lem π₂ (eval t)
-  eval-pres-≈ {t = match (abort t) u u'} per-𝟘-＋
+  eval-pres-≈ {t = match (abort t) u u'} per-𝟘-+
     = comm-𝟘-lem [ eval u ∘ ⟨ ! , id ⟩ , eval u' ∘ ⟨ ! , id ⟩ ] (eval t)
-  eval-pres-≈ {t = inl (abort t)} hoi-𝟘-＋1
+  eval-pres-≈ {t = inl (abort t)} hoi-𝟘-+1
     = comm-𝟘-lem i₁ (eval t)
-  eval-pres-≈ {t = inr (abort t)} hoi-𝟘-＋2
+  eval-pres-≈ {t = inr (abort t)} hoi-𝟘-+2
     = comm-𝟘-lem i₂ (eval t)
-  eval-pres-≈ {t = inl (match t t₁ t₂)} hoi-＋-＋1
-    = comm-＋-lem i₁ (eval t₁) (eval t₂) (eval t)
-  eval-pres-≈ {t = inr (match t t₁ t₂)} hoi-＋-＋2
-    = comm-＋-lem i₂ (eval t₁) (eval t₂) (eval t)
+  eval-pres-≈ {t = inl (match t t₁ t₂)} hoi-+-+1
+    = comm-+-lem i₁ (eval t₁) (eval t₂) (eval t)
+  eval-pres-≈ {t = inr (match t t₁ t₂)} hoi-+-+2
+    = comm-+-lem i₂ (eval t₁) (eval t₂) (eval t)
   eval-pres-≈ (con-abort t≈u)
     = ∘-resp-≈ʳ (eval-pres-≈ t≈u)
   eval-pres-≈ (con-pair t≈u t'≈u')

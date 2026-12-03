@@ -144,20 +144,20 @@ project₂ = red-×2
 ¡ : 𝟘 ∼> a
 ¡ = abort v0ᵗ
 
-i₁ : a ∼> a ＋ b
+i₁ : a ∼> a + b
 i₁ = inl v0ᵗ
 
-i₂ : b ∼> a ＋ b
+i₂ : b ∼> a + b
 i₂ = inr v0ᵗ
 
-[_,_] : a ∼> c → b ∼> c → a ＋ b ∼> c
+[_,_] : a ∼> c → b ∼> c → a + b ∼> c
 [ t , u ] = match v0ᵗ t u
 
 inject₁ : [ t , u ] ∘ i₁ ≈ t
-inject₁ = ≈-trans (red-＋1 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
+inject₁ = ≈-trans (red-+1 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
 
 inject₂ : [ t , u ] ∘ i₂ ≈ u
-inject₂ = ≈-trans (red-＋2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
+inject₂ = ≈-trans (red-+2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
 
 ------------------
 -- Completeness --
@@ -169,7 +169,7 @@ inject₂ = ≈-trans (red-＋2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
   ; 𝒞-cartesian = 𝒯-cartesian
   ; 𝟘'    = 𝟘
   ; ¡     = ¡
-  ; _＋'_ = _＋_
+  ; _+'_ = _+_
   ; i₁    = i₁
   ; i₂    = i₂
   ; [_,_] = [_,_]
@@ -178,14 +178,14 @@ inject₂ = ≈-trans (red-＋2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
   ; per-𝟘-𝟘′   = per-𝟘-𝟘
   ; per-𝟘-×1′  = per-𝟘-×1
   ; per-𝟘-×2′  = per-𝟘-×2
-  ; per-𝟘-＋′  = per-𝟘-＋
-  ; exp-＋′    = exp-＋ v0ᵗ
-  ; red-＋1′   = inject₁
-  ; red-＋2′   = inject₂
-  ; per-＋-𝟘′  = per-＋-𝟘
-  ; per-＋-×1′ = per-＋-×1
-  ; per-＋-×2′ = per-＋-×2
-  ; per-＋-＋′ = per-＋-＋
+  ; per-𝟘-+′  = per-𝟘-+
+  ; exp-+′    = exp-+ v0ᵗ
+  ; red-+1′   = inject₁
+  ; red-+2′   = inject₂
+  ; per-+-𝟘′  = per-+-𝟘
+  ; per-+-×1′ = per-+-×1
+  ; per-+-×2′ = per-+-×2
+  ; per-+-+′ = per-+-+
   ; Vι         = 𝕡
   }
 
@@ -196,7 +196,7 @@ open Interpretation ℳᵀ using (⟦_⟧ ; ⟦_⟧ᶜ ; evalVar ; eval)
 ⟦-⟧-is-id 𝟙       = ≡-refl
 ⟦-⟧-is-id 𝟘       = ≡-refl
 ⟦-⟧-is-id (a × b) = ≡-cong₂ _×_ (⟦-⟧-is-id a) (⟦-⟧-is-id b)
-⟦-⟧-is-id (a ＋ b) = ≡-cong₂ _＋_ (⟦-⟧-is-id a) (⟦-⟧-is-id b)
+⟦-⟧-is-id (a + b) = ≡-cong₂ _+_ (⟦-⟧-is-id a) (⟦-⟧-is-id b)
 
 {-# REWRITE ⟦-⟧-is-id #-}
 

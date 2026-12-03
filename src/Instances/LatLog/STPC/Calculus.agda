@@ -6,7 +6,7 @@ open import Init
     
 open import Instances.LatLog.System renaming
   ( Form to Ty
-  ; ⊤ to 𝟙 ; ⊥ to 𝟘 ; _∧_ to _×_ ; _∨_ to _＋_
+  ; ⊤ to 𝟙 ; ⊥ to 𝟘 ; _∧_ to _×_ ; _∨_ to _+_
   ; hyp to var ; ⊤-I to unit ; ⊥-E to abort
   ; ∧-I to pair ; ∧-E1 to fst ; ∧-E2 to snd
   ; ∨-I1 to inl ; ∨-I2 to inr ; ∨-E to match) public

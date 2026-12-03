@@ -147,24 +147,24 @@ project₂ = red-×2
 ¡-unique : (t : 𝟘 ∼> a) → ¡ ≈ t
 ¡-unique t = ≈-trans (≈-sym (eta-𝟘 t v0ᵗ)) (⟨-⟩-unit-right 𝟘 t)
 
-i₁ : a ∼> a ＋ b
+i₁ : a ∼> a + b
 i₁ = inl v0ᵗ
 
-i₂ : b ∼> a ＋ b
+i₂ : b ∼> a + b
 i₂ = inr v0ᵗ
 
-[_,_] : a ∼> c → b ∼> c → a ＋ b ∼> c
+[_,_] : a ∼> c → b ∼> c → a + b ∼> c
 [ t , u ] = match v0ᵗ t u
 
 inject₁ : [ t , u ] ∘ i₁ ≈ t
-inject₁ = ≈-trans (red-＋1 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
+inject₁ = ≈-trans (red-+1 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
 
 inject₂ : [ t , u ] ∘ i₂ ≈ u
-inject₂ = ≈-trans (red-＋2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
+inject₂ = ≈-trans (red-+2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
 
-＋-unique : u ∘ i₁ ≈ t → u ∘ i₂ ≈ t' → [ t , t' ] ≈ u
-＋-unique {u = u} p q = ≈-trans (con-match ≈-refl (≈-sym p) (≈-sym q))
-  (≈-trans (≈-sym (eta-＋ u v0ᵗ)) (⟨-⟩-unit-right _ _))
++-unique : u ∘ i₁ ≈ t → u ∘ i₂ ≈ t' → [ t , t' ] ≈ u
++-unique {u = u} p q = ≈-trans (con-match ≈-refl (≈-sym p) (≈-sym q))
+  (≈-trans (≈-sym (eta-+ u v0ᵗ)) (⟨-⟩-unit-right _ _))
 
 𝒯-cocartesian : Cocartesian 𝒯
 𝒯-cocartesian = record
@@ -177,13 +177,13 @@ inject₂ = ≈-trans (red-＋2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
     }
   ; coproducts = record
     { coproduct = λ {a} {b} → record
-      { A+B     = a ＋ b
+      { A+B     = a + b
       ; i₁      = i₁
       ; i₂      = i₂
       ; [_,_]   = [_,_]
       ; inject₁ = inject₁
       ; inject₂ = inject₂
-      ; unique  = ＋-unique
+      ; unique  = +-unique
       }
     }
   }
@@ -207,7 +207,7 @@ open Interpretation ℳᵀ using (⟦_⟧ ; ⟦_⟧ᶜ ; evalVar ; eval)
 ⟦-⟧-is-id 𝟙       = ≡-refl
 ⟦-⟧-is-id 𝟘       = ≡-refl
 ⟦-⟧-is-id (a × b) = ≡-cong₂ _×_ (⟦-⟧-is-id a) (⟦-⟧-is-id b)
-⟦-⟧-is-id (a ＋ b) = ≡-cong₂ _＋_ (⟦-⟧-is-id a) (⟦-⟧-is-id b)
+⟦-⟧-is-id (a + b) = ≡-cong₂ _+_ (⟦-⟧-is-id a) (⟦-⟧-is-id b)
 
 {-# REWRITE ⟦-⟧-is-id #-}
 

@@ -30,9 +30,9 @@ data _⊢Nf_ where
   unit  : Γ ⊢Nf 𝟙
   abort : Γ ⊢Ne 𝟘 → Γ ⊢Nf a
   pair  : Γ ⊢Nf a → Γ ⊢Nf b → Γ ⊢Nf (a × b)
-  inl   : Γ ⊢Nf a → Γ ⊢Nf (a ＋ b)
-  inr   : Γ ⊢Nf b → Γ ⊢Nf (a ＋ b)
-  match : Γ ⊢Ne (a ＋ b) → ([] `, a) ⊢Nf c → ([] `, b) ⊢Nf c → Γ ⊢Nf c
+  inl   : Γ ⊢Nf a → Γ ⊢Nf (a + b)
+  inr   : Γ ⊢Nf b → Γ ⊢Nf (a + b)
+  match : Γ ⊢Ne (a + b) → ([] `, a) ⊢Nf c → ([] `, b) ⊢Nf c → Γ ⊢Nf c
 
 wkNe : Γ ⊑ Γ' → Γ ⊢Ne a → Γ' ⊢Ne a
 wkNf : Γ ⊑ Γ' → Γ ⊢Nf a → Γ' ⊢Nf a
@@ -71,13 +71,13 @@ embNf (match x n m) = match (embNe x) (embNf n) (embNf m)
 data K₊ : Ctx → Set where
   leaf    : (Γ : Ctx) → K₊ Γ
   dead    : Γ ⊢Ne 𝟘 → K₊ Γ
-  branch  : Γ ⊢Ne (a ＋ b) → K₊ ([] `, a) → K₊ ([] `, b) → K₊ Γ
+  branch  : Γ ⊢Ne (a + b) → K₊ ([] `, a) → K₊ ([] `, b) → K₊ Γ
 
 data _∈₊_ : Ctx → {Γ : Ctx} → K₊ Γ → Set where
   here : Δ ∈₊ leaf Δ
-  left : {n : Γ ⊢Ne (a ＋ b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
+  left : {n : Γ ⊢Ne (a + b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
     → Δ ∈₊ k → Δ ∈₊ branch n k k'
-  right : {n : Γ ⊢Ne (a ＋ b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
+  right : {n : Γ ⊢Ne (a + b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
     → Δ ∈₊ k' → Δ ∈₊ branch n k k'
 
 open import Neighborhood.Lib 𝕎 K₊ _∈₊_
@@ -154,10 +154,10 @@ Ne' a = uset (_⊢Ne a) wkNe
 emb' : Ne' (𝕡 i) →̇ Nf' (𝕡 i)
 emb' .apply = emb
 
-inl' : Nf' a →̇ Nf' (a ＋ b)
+inl' : Nf' a →̇ Nf' (a + b)
 inl' .apply = inl
 
-inr' : Nf' b →̇ Nf' (a ＋ b)
+inr' : Nf' b →̇ Nf' (a + b)
 inr' .apply = inr
 
 Nf₊ : Ty → LUSet
@@ -184,13 +184,13 @@ reify (𝕡 i)   = id'
 reify 𝟙       = fun (λ _ → unit)
 reify (a × b) = fun λ x → pair (reify a .apply (proj₁ x)) (reify b .apply (proj₂ x))
 reify 𝟘       = Nf₊ 𝟘 .localize ∘' map𝒥' (⊥'-elim {Nf' 𝟘})
-reify (a ＋ b) = Nf₊ (a ＋ b) .localize ∘' map𝒥' [ inl' ∘' reify a  , inr' ∘' reify b ]'
+reify (a + b) = Nf₊ (a + b) .localize ∘' map𝒥' [ inl' ∘' reify a  , inr' ∘' reify b ]'
 
 reflect (𝕡 i)   = emb'
 reflect 𝟙       = unit'
 reflect (a × b) = fun λ n → reflect a .apply (fst n) , reflect b .apply (snd n)
 reflect 𝟘       = fun λ n → dead n , λ {()}
-reflect (a ＋ b) = fun λ n → branch n (leaf (_ `, a)) (leaf (_ `, b)) ,
+reflect (a + b) = fun λ n → branch n (leaf (_ `, a)) (leaf (_ `, b)) ,
   λ { (left here)  → inj₁ (reflect a .apply (var zero))
     ; (right here) → inj₂ (reflect b .apply (var zero))
     }

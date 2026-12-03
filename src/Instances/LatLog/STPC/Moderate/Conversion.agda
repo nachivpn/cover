@@ -15,26 +15,26 @@ data _≈_ : Tm Γ a → Tm Γ a → Set where
   -- reduction rules
   red-×1 : fst (pair t u) ≈ t
   red-×2 : snd (pair t u) ≈ u
-  red-＋1 : (t : Γ ⊢ a) (u : [] `, a ⊢ c) (u' : [] `, b ⊢ c) → match (inl t) u u' ≈ substTm ([] `, t) u
-  red-＋2 : (t : Γ ⊢ b) (u : [] `, a ⊢ c) (u' : [] `, b ⊢ c) → match (inr t) u u' ≈ substTm ([] `, t) u'
+  red-+1 : (t : Γ ⊢ a) (u : [] `, a ⊢ c) (u' : [] `, b ⊢ c) → match (inl t) u u' ≈ substTm ([] `, t) u
+  red-+2 : (t : Γ ⊢ b) (u : [] `, a ⊢ c) (u' : [] `, b ⊢ c) → match (inr t) u u' ≈ substTm ([] `, t) u'
 
   -- expansion rules
   exp-𝟙 : (t : Γ ⊢ 𝟙) → t ≈ unit
   exp-𝟘 : (t : Γ ⊢ 𝟘) → t ≈ abort t
   exp-× : (t : Γ ⊢ a × b) → t ≈ pair (fst t) (snd t)
-  exp-＋ : (t : Γ ⊢ a ＋ b) → t ≈ match t (inl x₀) (inr x₀)
+  exp-+ : (t : Γ ⊢ a + b) → t ≈ match t (inl x₀) (inr x₀)
 
   -- permutation rules for match
-  per-＋-𝟘  : abort (match t u u') ≈ match {c = c} t (abort u) (abort u')
-  per-＋-×1 : fst (match t u u') ≈ match t (fst u) (fst u')
-  per-＋-×2 : snd (match t u u') ≈ match t (snd u) (snd u')
-  per-＋-＋  : match (match t t₁ t₂) u u' ≈ match t (match t₁ u u') (match t₂ u u')
+  per-+-𝟘  : abort (match t u u') ≈ match {c = c} t (abort u) (abort u')
+  per-+-×1 : fst (match t u u') ≈ match t (fst u) (fst u')
+  per-+-×2 : snd (match t u u') ≈ match t (snd u) (snd u')
+  per-+-+  : match (match t t₁ t₂) u u' ≈ match t (match t₁ u u') (match t₂ u u')
 
   -- permutation rules for abort
   per-𝟘-𝟘  : abort (abort t) ≈ abort {a = a} t
   per-𝟘-×1 : fst {Γ} {a} {b} (abort t) ≈ abort {Γ} {a} t
   per-𝟘-×2 : snd {Γ} {a} {b} (abort t) ≈ abort {Γ} {b} t
-  per-𝟘-＋  : match (abort t) u u' ≈ abort t
+  per-𝟘-+  : match (abort t) u u' ≈ abort t
 
   -- congruence rules
   con-abort : t ≈ u → abort t ≈ abort {Γ} {a} u
@@ -43,7 +43,7 @@ data _≈_ : Tm Γ a → Tm Γ a → Set where
   con-snd   : t ≈ u → snd t ≈ snd u
   con-inl   : t ≈ u → inl t ≈ inl {Γ} {a} {b} u
   con-inr   : t ≈ u → inr t ≈ inr {Γ} {a} {b} u
-  con-match : {s s' : Γ ⊢ a ＋ b} → s ≈ s' → t ≈ t' → u ≈ u' → match s t u ≈ match s' t' u'
+  con-match : {s s' : Γ ⊢ a + b} → s ≈ s' → t ≈ t' → u ≈ u' → match s t u ≈ match s' t' u'
 
   -- equivalence rules
   ≈-refl  : t ≈ t
@@ -75,34 +75,34 @@ wkTm-pres-≈ w red-×1
   = red-×1
 wkTm-pres-≈ w red-×2
   = red-×2
-wkTm-pres-≈ w (red-＋1 t u u')
-  = ≈-trans (red-＋1 (wkTm w t) u u') (≡-to-≈ (substTm-nat u ([] `, t) w))
-wkTm-pres-≈ w (red-＋2 t u u')
-  = ≈-trans (red-＋2 (wkTm w t) u u') (≡-to-≈ (substTm-nat u' ([] `, t) w))
+wkTm-pres-≈ w (red-+1 t u u')
+  = ≈-trans (red-+1 (wkTm w t) u u') (≡-to-≈ (substTm-nat u ([] `, t) w))
+wkTm-pres-≈ w (red-+2 t u u')
+  = ≈-trans (red-+2 (wkTm w t) u u') (≡-to-≈ (substTm-nat u' ([] `, t) w))
 wkTm-pres-≈ w (exp-𝟙 t)
   = exp-𝟙 (wkTm w t)
 wkTm-pres-≈ w (exp-𝟘 t)
   = exp-𝟘 (wkTm w t)
 wkTm-pres-≈ w (exp-× t)
   = exp-× (wkTm w t)
-wkTm-pres-≈ w (exp-＋ t)
-  = exp-＋ (wkTm w t)
-wkTm-pres-≈ w per-＋-𝟘
-  = per-＋-𝟘
-wkTm-pres-≈ w per-＋-×1
-  = per-＋-×1
-wkTm-pres-≈ w per-＋-×2
-  = per-＋-×2
-wkTm-pres-≈ w per-＋-＋
-  = per-＋-＋
+wkTm-pres-≈ w (exp-+ t)
+  = exp-+ (wkTm w t)
+wkTm-pres-≈ w per-+-𝟘
+  = per-+-𝟘
+wkTm-pres-≈ w per-+-×1
+  = per-+-×1
+wkTm-pres-≈ w per-+-×2
+  = per-+-×2
+wkTm-pres-≈ w per-+-+
+  = per-+-+
 wkTm-pres-≈ w per-𝟘-𝟘
   = per-𝟘-𝟘
 wkTm-pres-≈ w per-𝟘-×1
   = per-𝟘-×1
 wkTm-pres-≈ w per-𝟘-×2
   = per-𝟘-×2
-wkTm-pres-≈ w per-𝟘-＋
-  = per-𝟘-＋
+wkTm-pres-≈ w per-𝟘-+
+  = per-𝟘-+
 wkTm-pres-≈ w (con-abort t≈t')
   = con-abort (wkTm-pres-≈ w t≈t')
 wkTm-pres-≈ w (con-pair t≈t' t≈t'')
@@ -161,34 +161,34 @@ substTm-pres-≈-right s red-×1
   = red-×1
 substTm-pres-≈-right s red-×2
   = red-×2
-substTm-pres-≈-right s (red-＋1 t u u')
-  = ≈-trans (red-＋1 _ _ _) (≡-to-≈ (substTm-pres-∙ˢ ([] `, t) s u))
-substTm-pres-≈-right s (red-＋2 t u u')
-  = ≈-trans (red-＋2 _ _ _) (≡-to-≈ (substTm-pres-∙ˢ ([] `, t) s u'))
+substTm-pres-≈-right s (red-+1 t u u')
+  = ≈-trans (red-+1 _ _ _) (≡-to-≈ (substTm-pres-∙ˢ ([] `, t) s u))
+substTm-pres-≈-right s (red-+2 t u u')
+  = ≈-trans (red-+2 _ _ _) (≡-to-≈ (substTm-pres-∙ˢ ([] `, t) s u'))
 substTm-pres-≈-right s (exp-𝟙 t)
   = exp-𝟙 (substTm s t)
 substTm-pres-≈-right s (exp-𝟘 t)
   = exp-𝟘 (substTm s t)
 substTm-pres-≈-right s (exp-× t)
   = exp-× (substTm s t)
-substTm-pres-≈-right s (exp-＋ t)
-  = exp-＋ (substTm s t)
-substTm-pres-≈-right s per-＋-𝟘
-  = per-＋-𝟘
-substTm-pres-≈-right s per-＋-×1
-  = per-＋-×1
-substTm-pres-≈-right s per-＋-×2
-  = per-＋-×2
-substTm-pres-≈-right s per-＋-＋
-  = per-＋-＋
+substTm-pres-≈-right s (exp-+ t)
+  = exp-+ (substTm s t)
+substTm-pres-≈-right s per-+-𝟘
+  = per-+-𝟘
+substTm-pres-≈-right s per-+-×1
+  = per-+-×1
+substTm-pres-≈-right s per-+-×2
+  = per-+-×2
+substTm-pres-≈-right s per-+-+
+  = per-+-+
 substTm-pres-≈-right s per-𝟘-𝟘
   = per-𝟘-𝟘
 substTm-pres-≈-right s per-𝟘-×1
   = per-𝟘-×1
 substTm-pres-≈-right s per-𝟘-×2
   = per-𝟘-×2
-substTm-pres-≈-right s per-𝟘-＋
-  = per-𝟘-＋
+substTm-pres-≈-right s per-𝟘-+
+  = per-𝟘-+
 substTm-pres-≈-right s (con-abort r)
   = con-abort (substTm-pres-≈-right s r)
 substTm-pres-≈-right s (con-pair r r')
