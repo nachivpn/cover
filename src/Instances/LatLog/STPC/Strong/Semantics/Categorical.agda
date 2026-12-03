@@ -12,28 +12,18 @@ open import Instances.LatLog.STPC.Strong.Conversion
 
 import Relation.Binary.Reasoning.Setoid as EqReasoning
 
-record STPCModel : Set₁ where
+open import Algebra.Lib
+open import Algebra.Model Atom
 
-  field
-    𝒞             : Category
-    𝒞-cartesian   : Cartesian 𝒞
-    𝒞-cocartesian : Cocartesian 𝒞
+module Interpretation {ℓ} (ℳ : StrongSTPCModel ℓ) where
 
-  module 𝒞 = Category 𝒞
-  open 𝒞 renaming (assoc to ∘-assoc ; sym-assoc to ∘-assoc˘ ; _≈_ to _≋_ ; _⇒_ to _∼>_) public
-  open Equiv renaming (refl to ≋-refl ; sym to ≋-sym ; trans to ≋-trans) public
+  open StrongSTPCModel ℳ public
+
   open Cartesian 𝒞-cartesian
     renaming (⊤ to 𝟙' ; _×_ to _×'_ ; unique to ×'-unique ; project₁ to red-×1' ; project₂ to red-×2')
     using (! ; !-unique ; ⟨_,_⟩ ; π₁ ; π₂ ; ⟨⟩-cong₂ ; ∘-distribʳ-⟨⟩) public
   open Cocartesian 𝒞-cocartesian
     renaming (⊥ to 𝟘' ; _+_ to _＋'_ ; +-unique to ＋'-unique ; +-η to +'-η) public
-
-  field
-    Vι : Atom → Obj
-
-module Interpretation (ℳ : STPCModel) where
-
-  open STPCModel ℳ public
 
   ⟦_⟧ : Ty → Obj
   ⟦ 𝕡 x ⟧   = Vι x
@@ -219,17 +209,17 @@ module Interpretation (ℳ : STPCModel) where
   eval-pres-≈ (≈-trans t≈u t≈u₁)
     = ≋-trans (eval-pres-≈ t≈u) (eval-pres-≈ t≈u₁)
 
-_≈[_]_ : Tm Γ a → STPCModel → Tm Γ a → Set
+_≈[_]_ : {ℓ : Level} → Tm Γ a → StrongSTPCModel ℓ → Tm Γ a → Set
 t ≈[ ℳ ] u = let open Interpretation ℳ in eval t ≋ eval u
 
-CategoricalSoundness : Set₁
-CategoricalSoundness = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
+CatSoundness : (ℓ : Level) → Set (suc ℓ)
+CatSoundness ℓ = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
   → t ≈ u
-  → (∀ ℳ → t ≈[ ℳ ] u)
+  → (∀ (ℳ : StrongSTPCModel ℓ) → t ≈[ ℳ ] u)
 
-soundness : CategoricalSoundness
-soundness = λ t u t≈u ℳ → let open Interpretation ℳ in eval-pres-≈ t≈u
+catSoundness : {ℓ : Level} → CatSoundness ℓ
+catSoundness = λ t u t≈u ℳ → let open Interpretation ℳ in eval-pres-≈ t≈u
 
-CategoricalCompleteness : Set₁
-CategoricalCompleteness = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
+CatCompleteness : Set₁
+CatCompleteness = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
   → (∀ ℳ → t ≈[ ℳ ] u) → t ≈ u

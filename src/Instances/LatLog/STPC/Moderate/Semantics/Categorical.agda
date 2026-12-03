@@ -2,19 +2,18 @@
 
 module Instances.LatLog.STPC.Moderate.Semantics.Categorical where
 
-open import Init
-
 open import Categories.Category.Cartesian
 open import Categories.Category.Cocartesian
 
-open import Instances.LatLog.STPC.Calculus hiding ([_])
+open import Instances.LatLog.STPC.Calculus
 open import Instances.LatLog.STPC.Moderate.Conversion
 
 import Relation.Binary.Reasoning.Setoid as EqReasoning
 
+open import Algebra.Lib
 open import Algebra.Model Atom
 
-module Interpretation (ℳ : STPCModel) where
+module Interpretation {𝒞} (ℳ : STPCModel 𝒞) where
 
   open STPCModel ℳ public
 
@@ -66,7 +65,7 @@ module Interpretation (ℳ : STPCModel) where
   eval-resp-∘ s (inl t)     = ≈'-trans (∘-resp-≈ʳ (eval-resp-∘ s t)) ∘-assoc˘
   eval-resp-∘ s (inr t)     = ≈'-trans (∘-resp-≈ʳ (eval-resp-∘ s t)) ∘-assoc˘
   eval-resp-∘ s (match t t₁ t₂) = ≈'-trans (∘-resp-≈ʳ (eval-resp-∘ s t)) ∘-assoc˘
-  
+
   eval-pres-≈ : {t u : Tm Γ a} → t ≈ u → eval t ≈' eval u
   eval-pres-≈ red-×1
     = red-×1'
@@ -223,17 +222,17 @@ module Interpretation (ℳ : STPCModel) where
   eval-pres-≈ (≈-trans t≈u t≈u₁)
     = ≈'-trans (eval-pres-≈ t≈u) (eval-pres-≈ t≈u₁)
 
-_≈[_]_ : Tm Γ a → STPCModel → Tm Γ a → Set
+_≈[_]_ : {ℓ : Level} → Tm Γ a → STPCModel ℓ → Tm Γ a → Set
 t ≈[ ℳ ] u = let open Interpretation ℳ in eval t ≈' eval u
 
-CategoricalSoundness : Set₁
-CategoricalSoundness = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
+CatSoundness : (ℓ : Level) → Set (suc ℓ)
+CatSoundness ℓ = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
   → t ≈ u
-  → (∀ ℳ → t ≈[ ℳ ] u)
+  → (∀ (ℳ : STPCModel ℓ) → t ≈[ ℳ ] u)
 
-soundness : CategoricalSoundness
-soundness = λ t u t≈u ℳ → let open Interpretation ℳ in eval-pres-≈ t≈u
+catSoundness : {ℓ : Level} → CatSoundness ℓ
+catSoundness = λ t u t≈u ℳ → let open Interpretation ℳ in eval-pres-≈ t≈u
 
-CategoricalCompleteness : Set₁
-CategoricalCompleteness = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
+CatCompleteness : Set₁
+CatCompleteness = {Γ : Ctx} {a : Ty} (t u : Tm Γ a)
   → (∀ ℳ → t ≈[ ℳ ] u) → t ≈ u

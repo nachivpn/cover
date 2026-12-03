@@ -17,8 +17,8 @@ data Ctx : Set where
   []   : Ctx
   _`,_ : (Γ : Ctx) → (a : Ty) → Ctx
 
-[_] : Ty → Ctx
-[_] a = [] `, a
+[_]ᶜ : Ty → Ctx
+[ a ]ᶜ = [] `, a
 
 variable
   Γ Γ' Γ'' ΓL ΓL' ΓL'' ΓLL ΓLR ΓR ΓR' ΓR'' : Ctx

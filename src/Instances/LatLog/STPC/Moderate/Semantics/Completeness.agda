@@ -19,14 +19,15 @@ open import Instances.LatLog.STPC.Moderate.Semantics.Categorical
 
 import Relation.Binary.Reasoning.Setoid as EqReasoning
 
+open import Algebra.Lib
 open import Algebra.Model Atom
 
 infix 9 _∼>_
 
 _∼>_ : Ty → Ty → Set
-a ∼> b = Tm [ a ] b
+a ∼> b = Tm [ a ]ᶜ b
 
-[_]ˢ : Tm Γ a → Sub Γ [ a ]
+[_]ˢ : Tm Γ a → Sub Γ [ a ]ᶜ
 [ t ]ˢ = [] `, t
 
 [-]ˢ-pres-≈ : t ≈ t' → [ t ]ˢ ≈ˢ [ t' ]ˢ
@@ -162,7 +163,7 @@ inject₂ = ≈-trans (red-＋2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
 -- Completeness --
 ------------------
 
-ℳᵀ : STPCModel
+ℳᵀ : STPCModel _
 ℳᵀ = record
   { 𝒞           = 𝒯
   ; 𝒞-cartesian = 𝒯-cartesian
@@ -253,7 +254,7 @@ trace (inl t)         = con-inl (trace t)
 trace (inr t)         = con-inr (trace t)
 trace (match s t₁ t₂) = con-match (trace s) (trace t₁) (trace t₂)
 
-completeness : CategoricalCompleteness
+completeness : CatCompleteness
 completeness t u t⊧u = ≈-trans (trace t)
   (≈-trans
     (substTm-pres-≈-right [ ↑ᶜ _ ]ˢ (t⊧u ℳᵀ))
