@@ -1,4 +1,3 @@
--- Work-in-progress
 {-# OPTIONS --safe #-}
 
 module Instances.LatLog.STPC.Moderate.AltCompleteness where
@@ -205,3 +204,34 @@ quot {Γ} {a} f = reify a .apply ((f ∘' reflectSub) .apply idˢ[ Γ ])
 
 norm : Γ ⊢ a → Γ ⊢ a
 norm t = quot (eval t .arr)
+
+-----------------------
+-- Correctness (WIP) --
+-----------------------
+
+Tm'/≈ : Ty → Psh
+Tm'/≈ a = record
+  { Fam     = λ Γ → Tm Γ a
+  ; _≋_     = _≈_
+  ; ≋-equiv = λ _ → ≈-is-equiv
+  }
+
+emb' : Tm' a →̇ Tm'/≈ a
+emb' .fun    t    = t
+emb' .pres-≋ t≡t' = ≡-to-≈ t≡t'
+
+yoga : (a : Ty) → emb' ≈̇ emb' ∘' reify a ∘' reflect a
+yoga a = proof-≈̇ (yoga′ a)
+  where
+  yoga′ : (a : Ty) → (n : Γ ⊢ a)
+    → n ≈ reify a .apply (reflect a .apply n)
+  yoga′ (𝕡 x) n   = ≈-refl
+  yoga′ 𝟙 n       = exp-𝟙 n
+  yoga′ 𝟘 n       = exp-𝟘 n
+  yoga′ (a × b) n = ≈-trans
+    (exp-× n)
+    (con-pair (yoga′ a (fst n)) (yoga′ b (snd n)))
+  yoga′ (a + b) n = ≈-trans
+    (exp-+ n)
+    (con-match ≈-refl (con-inl (yoga′ a (var zero)))
+    (con-inr (yoga′ b (var zero))))

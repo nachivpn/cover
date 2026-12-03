@@ -12,7 +12,7 @@ import Instances.LatLog.Semantics.Soundness as Soundness
 open import Function using (_∘_)
 open import Data.Sum using (inj₁ ; inj₂)
 open import Data.Product
-  using (Σ ; ∃ ; ∃₂ ; _,_ ; -,_ ; proj₁ ; proj₂ ; uncurry) renaming (_×_  to  _×′_) 
+  using (Σ ; ∃ ; ∃₂ ; _,_ ; -,_ ; proj₁ ; proj₂ ; uncurry) renaming (_×_  to  _×′_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
   renaming (refl to ≡-refl ; sym to ≡-sym ; trans to ≡-trans
   ; cong to ≡-cong ; cong₂ to ≡-cong₂ ; subst to ≡-subst)
@@ -25,13 +25,13 @@ open import Relation.Binary.PropositionalEquality using (_≡_)
 data K₊ : Ctx → Set where
   leaf    : (Γ : Ctx) → K₊ Γ
   dead    : Γ ⊢ 𝟘 → K₊ Γ
-  branch  : Γ ⊢ (a ＋ b) → K₊ ([] `, a) → K₊ ([] `, b) → K₊ Γ
+  branch  : Γ ⊢ (a + b) → K₊ ([] `, a) → K₊ ([] `, b) → K₊ Γ
 
 data _∈₊_ : Ctx → {Γ : Ctx} → K₊ Γ → Set where
   here : Δ ∈₊ leaf Δ
-  left : {n : Γ ⊢ (a ＋ b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
+  left : {n : Γ ⊢ (a + b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
     → Δ ∈₊ k → Δ ∈₊ branch n k k'
-  right : {n : Γ ⊢ (a ＋ b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
+  right : {n : Γ ⊢ (a + b)} {k : K₊ ([] `, a)} {k' : K₊ ([] `, b)}
     → Δ ∈₊ k' → Δ ∈₊ branch n k k'
 
 open import Neighborhood.Lib 𝕎 K₊ _∈₊_
@@ -102,17 +102,17 @@ open import USet.Lattice.Localized 𝕎 LS renaming (LUSetBL to ℛ)
 Tm' : Ty → USet
 Tm' a = uset (_⊢ a) wkTm
 
-inl' : Tm' a →̇ Tm' (a ＋ b)
+inl' : Tm' a →̇ Tm' (a + b)
 inl' .apply = inl
 
-inr' : Tm' b →̇ Tm' (a ＋ b)
+inr' : Tm' b →̇ Tm' (a + b)
 inr' .apply = inr
 
 localizeTm : (k : K₊ Γ) → ForAllW₊ k (_⊢ a) → Γ ⊢ a
 localizeTm (leaf x)         h = h here
 localizeTm (dead x)         h = abort x
 localizeTm (branch x k1 k2) h = match x (localizeTm k1 (h ∘ left)) (localizeTm k2 (h ∘ right))
-  
+
 Tm₊ : Ty → LUSet
 Tm₊ a = luset (Tm' a) (run𝒥' {Tm' a} localizeTm)
 
@@ -132,13 +132,13 @@ reify (𝕡 i)   = id'
 reify 𝟙       = fun (λ _ → unit)
 reify (a × b) = fun λ x → pair (reify a .apply (proj₁ x)) (reify b .apply (proj₂ x))
 reify 𝟘       = Tm₊ 𝟘 .localize ∘' map𝒥' (⊥'-elim {Tm' 𝟘})
-reify (a ＋ b) = Tm₊ (a ＋ b) .localize ∘' map𝒥' [ inl' ∘' reify a  , inr' ∘' reify b ]'
+reify (a + b) = Tm₊ (a + b) .localize ∘' map𝒥' [ inl' ∘' reify a  , inr' ∘' reify b ]'
 
 reflect (𝕡 i)   = id'
 reflect 𝟙       = unit'
 reflect (a × b) = fun λ n → reflect a .apply (fst n) , reflect b .apply (snd n)
 reflect 𝟘       = fun λ n → dead n , λ {()}
-reflect (a ＋ b) = fun λ n → branch n (leaf (_ `, a)) (leaf (_ `, b)) ,
+reflect (a + b) = fun λ n → branch n (leaf (_ `, a)) (leaf (_ `, b)) ,
   λ { (left here)  → inj₁ (reflect a .apply (var zero))
     ; (right here) → inj₂ (reflect b .apply (var zero))
     }
@@ -179,8 +179,8 @@ yoga 𝟘 n       = exp-𝟘 n
 yoga (a × b) n = ≈-trans
   (exp-× n)
   (con-pair (yoga a (fst n)) (yoga b (snd n)))
-yoga (a ＋ b) n = ≈-trans
-  (exp-＋ n)
+yoga (a + b) n = ≈-trans
+  (exp-+ n)
   (con-match ≈-refl (con-inl (yoga a (var zero)))
   (con-inr (yoga b (var zero))))
 
@@ -206,12 +206,12 @@ wkEnv' : (w : Γ ⊑ Γ') → Env' Γ Δ → Env' Γ' Δ
 wkEnv' {Γ} {Γ'} {Δ} w s = wk (⟦ Δ ⟧c .𝒳) w s
 
 open import Data.Unit renaming (⊤ to ⊤′)
-open import Data.Sum 
+open import Data.Sum
 
 module _ (X : USet) where
   ℒᴷ : (Rl : ∀ {Δ} → Tm Δ a → X ₀ Δ → Set)
     → Tm Γ a → (k : K₊ Γ) → ForAllW₊ k (X ₀_) → Set
-  ℒᴷ Rl t (leaf Γ) f         = Rl t (f here) 
+  ℒᴷ Rl t (leaf Γ) f         = Rl t (f here)
   ℒᴷ Rl t (dead x) _         = t ≈ abort x
   ℒᴷ Rl t (branch x k₁ k₂) f = ∃₂ λ t₁ t₂
     →  ℒᴷ Rl t₁ k₁ (f ∘ left)
@@ -219,19 +219,19 @@ module _ (X : USet) where
     ×′ t ≈ match x t₁ t₂
 
 mutual
-  ℒ₊ : Tm Γ (a ＋ b) → (Val' Γ a) ⊎ (Val' Γ b) → Set  
+  ℒ₊ : Tm Γ (a + b) → (Val' Γ a) ⊎ (Val' Γ b) → Set
   ℒ₊ t (inj₁ x) = ∃ λ t' → ℒ _ t' x ×′ t ≈ inl t'
   ℒ₊ t (inj₂ y) = ∃ λ t' → ℒ _ t' y ×′ t ≈ inr t'
 
-  ℒ₀ : Tm Γ 𝟘 → ⊥' ₀ Γ → Set  
+  ℒ₀ : Tm Γ 𝟘 → ⊥' ₀ Γ → Set
   ℒ₀ t ()
-  
+
   ℒ : (a : Ty) → (t : Tm Γ a) → (x : Val' Γ a) → Set
   ℒ (𝕡 ι)   t x       = t ≈ x
   ℒ 𝟙       t x       = ⊤′
   ℒ 𝟘       t (k , f) = ℒᴷ ⊥' ℒ₀ t k f
   ℒ (a × b) t (x , y) = ℒ a (fst t) x ×′ ℒ b (snd t) y
-  ℒ (a ＋ b) t (k , f) = ℒᴷ (Val'- a ⊎' Val'- b) ℒ₊ t k f
+  ℒ (a + b) t (k , f) = ℒᴷ (Val'- a ⊎' Val'- b) ℒ₊ t k f
 
 ℒˢ : {Γ : Ctx} (Δ : Ctx) → Sub Γ Δ → Env' Γ Δ → Set
 ℒˢ []       []       tt      = ⊤′
@@ -246,12 +246,12 @@ postulate
     → (w : Γ ⊑ Γ')
     → (tLx : ℒ a t x)
     → ℒ a (wkTm w t) (wkVal' {a = a} w x)
-    
-ℒᴷ₊-prepend : {t u : Tm Γ (a ＋ b)} (k : K₊ Γ) (f : ForAllW₊ k ((Val'- a ⊎' Val'- b) ₀_))
+
+ℒᴷ₊-prepend : {t u : Tm Γ (a + b)} (k : K₊ Γ) (f : ForAllW₊ k ((Val'- a ⊎' Val'- b) ₀_))
       → t ≈ u
       → ℒᴷ (Val'- a ⊎' Val'- b) ℒ₊ u k f
       → ℒᴷ (Val'- a ⊎' Val'- b) ℒ₊ t k f
-ℒᴷ₊-prepend (leaf Γ) f t≈u p with f here | p 
+ℒᴷ₊-prepend (leaf Γ) f t≈u p with f here | p
 ... | inj₁ x | t' , p , u≈inlt' = t' , p , ≈-trans t≈u u≈inlt'
 ... | inj₂ y | t' , p , u≈inrt' = t' , p , ≈-trans t≈u u≈inrt'
 ℒᴷ₊-prepend (dead x) f t≈u u≈abx
@@ -264,7 +264,7 @@ postulate
       → ℒᴷ ⊥' ℒ₀ u k f
       → ℒᴷ ⊥' ℒ₀ t k f
 ℒᴷ₀-prepend (leaf Γ)        f t≈u p with f here
-... | () 
+... | ()
 ℒᴷ₀-prepend (dead x)        f t≈u p
   = ≈-trans t≈u p
 ℒᴷ₀-prepend (branch x k₁ k₂) f t≈u (t₁ , t₂ , q₁ , q₂ , u≈matchxt₁t₂)
@@ -280,7 +280,7 @@ postulate
   = ℒᴷ₀-prepend k f t≈u p
 ℒ-prepend (a × b) t≈u (uLx , uLy)
   = ℒ-prepend a (con-fst t≈u) uLx , ℒ-prepend b (con-snd t≈u) uLy
-ℒ-prepend (a ＋ b) {x = k , f} t≈u  p
+ℒ-prepend (a + b) {x = k , f} t≈u  p
   = ℒᴷ₊-prepend k f t≈u p
 
 ℒ-reflect : (a : Ty) (n : Tm Γ a) → ℒ a n (reflect a .apply n)
@@ -288,15 +288,15 @@ postulate
 ℒ-reflect 𝟙        n = tt
 ℒ-reflect 𝟘        n = exp-𝟘 n
 ℒ-reflect (a × b)  n = ℒ-reflect a (fst n) , ℒ-reflect b (snd n)
-ℒ-reflect (a ＋ b) n = inl x₀ , inr x₀
+ℒ-reflect (a + b) n = inl x₀ , inr x₀
   , (x₀ , ℒ-reflect a x₀ , ≈-refl)
   , (x₀ , ℒ-reflect b x₀ , ≈-refl)
-  , exp-＋ n
+  , exp-+ n
 
 mutual
-  ℒᴷ₊-build : {t : Tm Γ (a ＋ b)} (k : K₊ Γ) (f : ForAllW₊ k ((Val'- a ⊎' Val'- b) ₀_))
+  ℒᴷ₊-build : {t : Tm Γ (a + b)} (k : K₊ Γ) (f : ForAllW₊ k ((Val'- a ⊎' Val'- b) ₀_))
     → ℒᴷ (Val'- a ⊎' Val'- b) ℒ₊ t k f
-    → t ≈ reify (a ＋ b) .apply (k , f)
+    → t ≈ reify (a + b) .apply (k , f)
   ℒᴷ₊-build (leaf Γ) f p with f here | p
   ... | inj₁ x | t' , p , t≈inlt' = ≈-trans t≈inlt' (con-inl (ℒ-build _ p))
   ... | inj₂ y | t' , p , t≈inrt' = ≈-trans t≈inrt' (con-inr (ℒ-build _ p))
@@ -319,7 +319,7 @@ mutual
         (con-match ≈-refl
           (ℒᴷ₀-build k₁ (f ∘ left) q₁)
           (ℒᴷ₀-build k₂ (f ∘ right) q₂))
-  
+
   ℒ-build : (a : Ty) → {t : Tm Γ a} {x : Val' Γ a} → ℒ a t x → t ≈ reify a .apply x
   ℒ-build (𝕡 x)   p
     = p
@@ -329,7 +329,7 @@ mutual
     = ℒᴷ₀-build k f p
   ℒ-build (a × b) (p , q)
     = ≈-trans (exp-× _) (con-pair (ℒ-build a p) (ℒ-build b q))
-  ℒ-build (a ＋ b) {x = k , f} p
+  ℒ-build (a + b) {x = k , f} p
     = ℒᴷ₊-build k f p
 
 wkSub-pres-ℒˢ : {s : Sub Γ Δ} {δ : Env' Γ Δ}
@@ -337,14 +337,14 @@ wkSub-pres-ℒˢ : {s : Sub Γ Δ} {δ : Env' Γ Δ}
     → (sLδ : ℒˢ Δ s δ)
     → ℒˢ Δ (wkSub w s) (wkEnv' {Δ = Δ} w δ)
 wkSub-pres-ℒˢ {s = []}       w p
-  = tt 
+  = tt
 wkSub-pres-ℒˢ {s = _s `, t}  w (sLδ , tLx)
   = wkSub-pres-ℒˢ w sLδ , wkTm-pres-ℒ {t = t} w tLx
-    
+
 idℒˢ : ∀ Δ → ℒˢ Δ idˢ (idEnv Δ)
 idℒˢ []       = tt
 idℒˢ (Δ `, a) = wkSub-pres-ℒˢ freshWk (idℒˢ Δ) , ℒ-reflect a (var zero)
-  
+
 Fund : Tm Δ a → Set
 Fund {Δ} {a} t = ∀ {Γ} {s : Sub Γ Δ} {δ : Env' Γ Δ}
   → (sLδ : ℒˢ Δ s δ) → ℒ a (substTm s t) (eval t .apply δ)
@@ -373,7 +373,7 @@ fundJoin₀ t (branch x k₁ k₂) f (t₁ , t₂ , q₁ , q₂ , t≈matchxt₁
   , t₂
   , fundJoin₀ t₁ k₁ (f ∘ left) q₁
   , fundJoin₀ t₂ k₂ (f ∘ right) q₂
-  , t≈matchxt₁t₂  
+  , t≈matchxt₁t₂
 
 -- likely doable, stopped by the requirement for presheaf laws
 -- again can be achieved by switching to families
@@ -381,12 +381,12 @@ postulate
   fundLoc : (t : Tm Γ a) (k : K₊ Γ) (f : ForAllW₊ k ((Val'- a) ₀_))
     → ℒᴷ (Val'- a) (ℒ a) t k f
     → ℒ a t (localize ⟦ a ⟧ .apply (k , f))
-    
+
 fundAbort : (t : Tm Γ 𝟘) (k : K₊ Γ) (f : ForAllW₊ k (⊥' ₀_))
     → ℒ 𝟘 t (k , f)
     → ℒᴷ (Val'- a) (ℒ a) (abort t) k (⊥'-elim {Val'- a} .apply  ∘ f)
 fundAbort t (leaf Γ) f p with f here
-... | () 
+... | ()
 fundAbort t (dead x) f p
   = ≈-trans (con-abort p) per-𝟘-𝟘
 fundAbort t (branch x k k₁) f (t₁ , t₂ , q₁ , q₂ , t≈matchxt₁t₂)
@@ -394,28 +394,28 @@ fundAbort t (branch x k k₁) f (t₁ , t₂ , q₁ , q₂ , t≈matchxt₁t₂)
   , abort t₂
   , fundAbort t₁ k (f ∘ left) q₁
   , (fundAbort t₂ k₁ (f ∘ right) q₂)
-  , ≈-trans (con-abort t≈matchxt₁t₂) per-＋-𝟘
+  , ≈-trans (con-abort t≈matchxt₁t₂) per-+-𝟘
 
-fundMatch : (t : Tm Γ (a ＋ b)) (k : K₊ Γ) (f : ForAllW₊ k ((Val'- a ⊎' Val'- b) ₀_))
+fundMatch : (t : Tm Γ (a + b)) (k : K₊ Γ) (f : ForAllW₊ k ((Val'- a ⊎' Val'- b) ₀_))
     (t₁ : Tm ([] `, a) c) (g : Val'- a →̇ Val'- c)
     (t₂ : Tm ([] `, b) c) (h : Val'- b →̇ Val'- c)
-    → ℒ (a ＋ b) t (k , f)
+    → ℒ (a + b) t (k , f)
     → ({Δ : Ctx} {u : Tm Δ a} {x : Val' Δ a} → ℒ a u x → ℒ c (substTm ([] `, u) t₁) (g .apply x))
     → ({Δ : Ctx} {u : Tm Δ b} {x : Val' Δ b} → ℒ b u x → ℒ c (substTm ([] `, u) t₂) (h .apply x))
     → ℒᴷ (Val'- c) (ℒ c)
          (match t t₁ t₂)
          k ([ g , h ]' .apply  ∘ f)
 fundMatch {c = c} t (leaf Γ) f t₁ g t₂ h p q r with f here | p
-... | inj₁ x | t' , p , tr = ℒ-prepend c (≈-trans (con-match tr ≈-refl ≈-refl) (red-＋1 t' t₁ t₂)) (q p)
-... | inj₂ y | t' , p , tr = ℒ-prepend c (≈-trans (con-match tr ≈-refl ≈-refl) (red-＋2 t' t₁ t₂)) (r p)
+... | inj₁ x | t' , p , tr = ℒ-prepend c (≈-trans (con-match tr ≈-refl ≈-refl) (red-+1 t' t₁ t₂)) (q p)
+... | inj₂ y | t' , p , tr = ℒ-prepend c (≈-trans (con-match tr ≈-refl ≈-refl) (red-+2 t' t₁ t₂)) (r p)
 fundMatch t (dead x) f t₁ x₁ t₂ x₂ p q r
-  = ≈-trans (con-match p ≈-refl ≈-refl) per-𝟘-＋
+  = ≈-trans (con-match p ≈-refl ≈-refl) per-𝟘-+
 fundMatch {a = a} {b = b} {c = c} t (branch x k₁ k₂) f t₁ x₁ t₂ x₂ (t₃ , t₄ , p₁ , p₂ , t≈matchxt₃t₄) q r
   = match t₃ t₁ t₂
   , match t₄ t₁ t₂
   , fundMatch t₃ k₁ (f ∘ left) t₁ x₁ t₂ x₂ p₁ q r
   , fundMatch t₄ k₂ (f ∘ right) t₁ x₁ t₂ x₂ p₂ q r
-  , ≈-trans (con-match t≈matchxt₃t₄ ≈-refl ≈-refl) per-＋-＋
+  , ≈-trans (con-match t≈matchxt₃t₄ ≈-refl ≈-refl) per-+-+
 
 fund : (t : Tm Δ a) → Fund t
 fund (var x) {Γ} {s} {δ} sLδ
@@ -427,7 +427,7 @@ fund {a = a} (abort t) {Γ} {s} {δ} sLδ
     in fundLoc {Γ = Γ} {a = a} (abort (substTm s t)) _ _
        (fundAbort
          (substTm s t) k f (fund t sLδ))
-fund {a = a × b} (pair t u) {Γ} {s} {δ} sLδ 
+fund {a = a × b} (pair t u) {Γ} {s} {δ} sLδ
   = ℒ-prepend a red-×1 (fund t sLδ)
   , ℒ-prepend b red-×2 (fund u sLδ)
 fund (fst t) {Γ} {s} {δ} sLδ
@@ -445,7 +445,7 @@ fund (inr t) {Γ} {s} {δ} sLδ
 fund {a = a} (match t t₁ t₂) {Γ} {s} {δ} sLδ
   = let kf@(k , f) = eval t .apply δ
     in fundLoc {Γ = Γ} {a = a} (match (substTm s t) t₁ t₂) _ _
-       (fundMatch 
+       (fundMatch
          (substTm s t) k f
          t₁ (fun (λ x → eval t₁ .apply (tt , x)))
          t₂ (fun (λ x → eval t₂ .apply (tt , x)))
@@ -459,7 +459,7 @@ quotTm-retracts-eval t = ℒ-build _
     (≡-to-≈ (≡-sym (substTm-pres-idˢ t)))
     (fund t (idℒˢ _)))
 
--- normalization is sound 
+-- normalization is sound
 norm-sound : {t u : Tm Γ a} → norm t ≡ norm u → t ≈ u
 norm-sound {Γ} {a} {t} {u} nt≡nu = ≈-trans
     (quotTm-retracts-eval t)
