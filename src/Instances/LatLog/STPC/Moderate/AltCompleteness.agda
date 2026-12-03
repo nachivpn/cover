@@ -23,9 +23,9 @@ open import Family.Base Ctx
 open import Family.CartesianClosure Ctx
 open import Family.Cocartesian Ctx
 
------------------------
--- Base cover system --
------------------------
+--------------------------------
+-- Base interaction structure --
+--------------------------------
 
 open import Family.InteractionSystem Ctx
 open import Family.Monad Ctx
@@ -45,16 +45,29 @@ data ℙ : Ctx → Set where
 ℐ : IntStr
 ℐ = record { ℙ = ℙ ; ℝ = ℝ ; 𝕟 = 𝕟 }
 
-open FreeMonad ℐ renaming (T-Fam to K)
+-----------------
+-- Cover monad --
+-----------------
 
-open KleisliTripleProperties kleisliTriple using ()
-  renaming (T to 𝒦 ; T₀ to 𝒦₀ ; T₁ to 𝒦-map ; point to 𝒦-point ; join to 𝒦-join)
+open FreeMonad ℐ
+  using (kleisliTriple)
+  renaming (T-Fam to K ; _T-≋_ to _K-≋_)
 
-open import Algebra.Category 𝒦 using (Algebra)
+open K ; open _K-≋_
+
+open KleisliTripleProperties kleisliTriple
+  using ()
+  renaming (T to 𝒦 ; T₀ to 𝒦' ; T₁ to 𝒦-map ; point to 𝒦-point ; join to 𝒦-join)
+
 open import Algebra.Lib
+open import Algebra.Category 𝒦
+  using (Algebra ; arr)
 open import Algebra.Model Atom
+  using (STPCModel ; MonadAlgebraModel ;_∼)
 
-open Monad 𝒦
+------------------------
+-- Model construction --
+------------------------
 
 Tm' : Ty → Psh
 Tm' a = record
@@ -65,7 +78,7 @@ Tm' a = record
 
 open _→̇_
 
-collect' : 𝒦₀ (Tm' a) →̇ Tm' a
+collect' : 𝒦' (Tm' a) →̇ Tm' a
 collect' .fun (return t)
   = t
 collect' .fun (branch (abort t) _)
@@ -81,20 +94,6 @@ collect' .pres-≋ (branch (match t) h)
     (collect' .pres-≋ (h (inj₁ tt)))
     (collect' .pres-≋ (h (inj₂ tt)))
 
-𝟘-register' : Tm' 𝟘 →̇ 𝒦₀ ⊥'
-𝟘-register' .fun    t      = branch (abort t) λ ()
-𝟘-register' .pres-≋ ≡-refl = branch (abort _) λ ()
-
-+-register' : Tm' (a + b) →̇ 𝒦₀ (Tm' a ⊎' Tm' b)
-+-register' .fun    t = branch (match t) (λ
-  { (inj₁ _) → return (inj₁ (var zero))
-  ; (inj₂ _) → return (inj₂ (var zero))
-  })
-+-register' .pres-≋ ≡-refl = branch (match _) λ
-  { (inj₁ _) → return (inj₁ ≡-refl)
-  ; (inj₂ _) → return (inj₂ ≡-refl)
-  }
-
 Tm₊ : Ty → Algebra
 Tm₊ a = record
   { A        = Tm' a
@@ -103,7 +102,7 @@ Tm₊ a = record
   ; identity = proof-≈̇ (λ {w} _ → ≡-refl)
   }
   where
-  collect'-commute : (m : K (𝒦₀ (Tm' a)) Γ)
+  collect'-commute : (m : K (𝒦' (Tm' a)) Γ)
     → (collect' ∘' 𝒦-map collect') .apply m ≡ (collect' ∘' 𝒦-join) .apply m
   collect'-commute (return x)
     = ≡-refl
@@ -127,9 +126,13 @@ Tm₊ a = record
 𝒩∼ = 𝒩 ∼
 
 open Algebra renaming (A to ∣_∣ ; action to localize)
-open Interpretation 𝒩∼ using (⟦_⟧ ; ⟦_⟧ᶜ)
+open Interpretation 𝒩∼ using (⟦_⟧ ; ⟦_⟧ᶜ ; eval)
 
-unitTm' : {X : Psh} → X →̇ Tm' 𝟙
+---------------------
+-- Residualization --
+---------------------
+
+unitTm' : ⊤' →̇ Tm' 𝟙
 unitTm' .fun    = λ _ → unit
 unitTm' .pres-≋ = λ _ → ≡-refl
 
@@ -153,6 +156,20 @@ sndTm' : Tm' (a × b) →̇ Tm' b
 sndTm' .fun    = snd
 sndTm' .pres-≋ = ≡-cong snd
 
+𝟘-register' : Tm' 𝟘 →̇ 𝒦' ⊥'
+𝟘-register' .fun    t      = branch (abort t) λ ()
+𝟘-register' .pres-≋ ≡-refl = branch (abort _) λ ()
+
++-register' : Tm' (a + b) →̇ 𝒦' (Tm' a ⊎' Tm' b)
++-register' .fun    t = branch (match t) (λ
+  { (inj₁ _) → return (inj₁ (var zero))
+  ; (inj₂ _) → return (inj₂ (var zero))
+  })
++-register' .pres-≋ ≡-refl = branch (match _) λ
+  { (inj₁ _) → return (inj₁ ≡-refl)
+  ; (inj₂ _) → return (inj₂ ≡-refl)
+  }
+  
 reify : ∀ a → ∣ ⟦ a ⟧ ∣ →̇ Tm' a
 reify (𝕡 x)   = id'
 reify 𝟙       = unitTm'
@@ -161,9 +178,30 @@ reify (a × b) = pairTm' ∘' (reify a ×'-map reify b)
 reify (a + b) = Tm₊ (a + b) .localize ∘' 𝒦-map [ inlTm' ∘' reify a , inrTm' ∘' reify b ]'
 
 reflect : ∀ a → Tm' a →̇ ∣ ⟦ a ⟧ ∣
-reflect (𝕡 x)    = id'
-reflect 𝟙        = unit'
-reflect 𝟘        = 𝟘-register'
-reflect (a × b)  = ⟨ reflect a ∘' fstTm' , reflect b ∘' sndTm' ⟩'
+reflect (𝕡 x)   = id'
+reflect 𝟙       = unit'
+reflect 𝟘       = 𝟘-register'
+reflect (a × b) = ⟨ reflect a ∘' fstTm' , reflect b ∘' sndTm' ⟩'
 reflect (a + b) = 𝒦-map [ inj₁' ∘' reflect a , inj₂' ∘' reflect b ]' ∘' +-register'
 
+-------------------
+-- Normalization --
+-------------------
+
+Sub' : Ctx → Psh
+Sub' Δ = record
+  { Fam     = λ Γ → Sub Γ Δ
+  ; _≋_     = _≡_
+  ; ≋-equiv = λ _ → ≡-equiv
+  }
+
+reflectSub : Sub' Δ →̇ ∣ ⟦ Δ ⟧ᶜ ∣
+reflectSub .fun []       = tt
+reflectSub .fun (s `, t) = elem (reflectSub .apply s , reflect _ .apply t)
+reflectSub {Δ} .pres-≋ ≡-refl = ≋[  ∣ ⟦ Δ ⟧ᶜ ∣ ]-refl
+
+quot : ∣ ⟦ Γ ⟧ᶜ ∣ →̇ ∣ ⟦ a ⟧ ∣ → Γ ⊢ a
+quot {Γ} {a} f = reify a .apply ((f ∘' reflectSub) .apply idˢ[ Γ ])
+
+norm : Γ ⊢ a → Γ ⊢ a
+norm t = quot (eval t .arr)
