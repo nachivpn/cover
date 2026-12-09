@@ -1,6 +1,6 @@
 {-# OPTIONS --safe #-}
 
-module Instances.LatLog.STPC.Moderate.AltCompleteness where
+module Instances.LatLog.STPC.Moderate.Completeness where
 
 open import Instances.LatLog.STPC.Calculus
 
