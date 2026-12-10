@@ -1,14 +1,14 @@
 {-# OPTIONS --safe --without-K #-}
 
-module Instances.LatLog.STPC.Strong.Semantics.Categorical where
+module Instances.STPC.Strong.Categorical.Semantics where
 
 open import Init
 
 open import Categories.Category.Cartesian
 open import Categories.Category.Cocartesian
 
-open import Instances.LatLog.STPC.Calculus
-open import Instances.LatLog.STPC.Strong.Conversion
+open import Instances.STPC.Calculus
+open import Instances.STPC.Strong.Conversion
 
 import Relation.Binary.Reasoning.Setoid as EqReasoning
 

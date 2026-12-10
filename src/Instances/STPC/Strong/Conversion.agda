@@ -1,10 +1,10 @@
 {-# OPTIONS --safe --without-K #-}
 
-module Instances.LatLog.STPC.Moderate.Conversion where
+module Instances.STPC.Strong.Conversion where
 
 open import Init
 
-open import Instances.LatLog.STPC.Calculus
+open import Instances.STPC.Calculus
 
 open import Relation.Binary using (Setoid)
 
@@ -35,6 +35,12 @@ data _≈_ : Tm Γ a → Tm Γ a → Set where
   per-𝟘-×1 : fst {Γ} {a} {b} (abort t) ≈ abort {Γ} {a} t
   per-𝟘-×2 : snd {Γ} {a} {b} (abort t) ≈ abort {Γ} {b} t
   per-𝟘-+  : match (abort t) u u' ≈ abort t
+
+  -- hoisting rules (permutation for certain introduction rules; rest are admissible)
+  hoi-𝟘-+1 : inl (abort t) ≈ abort {Γ} {a + b} t
+  hoi-𝟘-+2 : inr (abort t) ≈ abort {Γ} {a + b} t
+  hoi-+-+1 : inl (match t t₁ t₂) ≈ match {Γ} {a} {b} {c + d} t (inl t₁) (inl t₂)
+  hoi-+-+2 : inr (match t t₁ t₂) ≈ match {Γ} {a} {b} {c + d} t (inr t₁) (inr t₂)
 
   -- congruence rules
   con-abort : t ≈ u → abort t ≈ abort {Γ} {a} u
@@ -103,6 +109,14 @@ wkTm-pres-≈ w per-𝟘-×2
   = per-𝟘-×2
 wkTm-pres-≈ w per-𝟘-+
   = per-𝟘-+
+wkTm-pres-≈ w hoi-𝟘-+1
+  = hoi-𝟘-+1
+wkTm-pres-≈ w hoi-𝟘-+2
+  = hoi-𝟘-+2
+wkTm-pres-≈ w hoi-+-+1
+  = hoi-+-+1
+wkTm-pres-≈ w hoi-+-+2
+  = hoi-+-+2
 wkTm-pres-≈ w (con-abort t≈t')
   = con-abort (wkTm-pres-≈ w t≈t')
 wkTm-pres-≈ w (con-pair t≈t' t≈t'')
@@ -189,6 +203,14 @@ substTm-pres-≈-right s per-𝟘-×2
   = per-𝟘-×2
 substTm-pres-≈-right s per-𝟘-+
   = per-𝟘-+
+substTm-pres-≈-right s hoi-𝟘-+1
+  = hoi-𝟘-+1
+substTm-pres-≈-right s hoi-𝟘-+2
+  = hoi-𝟘-+2
+substTm-pres-≈-right s hoi-+-+1
+  = hoi-+-+1
+substTm-pres-≈-right s hoi-+-+2
+  = hoi-+-+2
 substTm-pres-≈-right s (con-abort r)
   = con-abort (substTm-pres-≈-right s r)
 substTm-pres-≈-right s (con-pair r r')
@@ -215,5 +237,38 @@ substTm-pres-≈ : {s s' : Sub Δ Γ} {t t' : Tm Γ a}
 substTm-pres-≈ {s' = s'} {t} s≈s' t≈t'
   = ≈-trans (substTm-pres-≈-left t s≈s') (substTm-pres-≈-right s' t≈t')
 
+------------------------------------
+-- Admitted and derived equations --
+------------------------------------
+
+-- "strong eta for 𝟘"
+eta-𝟘 : (t : [] `,  𝟘 ⊢ c) (s : Γ ⊢ 𝟘)
+  → substTm ([] `, s) t ≈ abort s
+eta-𝟘 (var v0)   s = exp-𝟘 (substTm ([] `, s) (var Var.zero))
+eta-𝟘 unit       s = ≈-sym (exp-𝟙 (abort s))
+eta-𝟘 (abort t)  s = ≈-trans (con-abort (eta-𝟘 t s)) per-𝟘-𝟘
+eta-𝟘 (pair t u) s = ≈-sym (≈-trans (exp-× (abort _)) (con-pair
+  (≈-trans per-𝟘-×1 (≈-sym (eta-𝟘 t s)))
+  (≈-trans per-𝟘-×2 (≈-sym (eta-𝟘 u s)))))
+eta-𝟘 (fst t)    s = ≈-trans (con-fst (eta-𝟘 t s)) per-𝟘-×1
+eta-𝟘 (snd t)    s = ≈-trans (con-snd (eta-𝟘 t s)) per-𝟘-×2
+eta-𝟘 (inl t)    s = ≈-trans (con-inl (eta-𝟘 t s)) hoi-𝟘-+1
+eta-𝟘 (inr t)    s = ≈-trans (con-inr (eta-𝟘 t s)) hoi-𝟘-+2
+eta-𝟘 (match t t₁ t₂) s = ≈-trans (con-match (eta-𝟘 t s) ≈-refl ≈-refl) per-𝟘-+
+
+-- "strong eta for +"
+eta-+ : (t : [] `, (a + b) ⊢ c) (s : Γ ⊢ a + b)
+  → substTm ([] `, s) t ≈ match s (substTm ([] `, inl x₀) t) (substTm ([] `, inr x₀) t)
+eta-+ (var v0)   s = exp-+ (substTm ([] `, s) (var Var.zero))
+eta-+ unit       s = ≈-sym (exp-𝟙 (match s _ _))
+eta-+ (abort t)  s = ≈-trans (con-abort (eta-+ t s)) per-+-𝟘
+eta-+ (pair t u) s = ≈-sym (≈-trans (exp-× (match s _ _)) (con-pair
+  (≈-trans per-+-×1 (≈-trans (con-match ≈-refl red-×1 red-×1) (≈-sym (eta-+ t s))))
+  (≈-trans per-+-×2 (≈-trans (con-match ≈-refl red-×2 red-×2) (≈-sym (eta-+ u s))))))
+eta-+ (fst t)    s = ≈-trans (con-fst (eta-+ t s)) per-+-×1
+eta-+ (snd t)    s = ≈-trans (con-snd (eta-+ t s)) per-+-×2
+eta-+ (inl t)    s = ≈-trans (con-inl (eta-+ t s)) hoi-+-+1
+eta-+ (inr t)    s = ≈-trans (con-inr (eta-+ t s)) hoi-+-+2
+eta-+ (match t u u') s = ≈-trans (con-match (eta-+ t s) ≈-refl ≈-refl) per-+-+
 
 

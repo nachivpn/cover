@@ -74,6 +74,7 @@ open import Instances.LatLog.System
 open import Instances.LatLog.Semantics.Interpretation
 open import Instances.LatLog.Semantics.Soundness
 open import Instances.LatLog.Semantics.Completeness
+open import Instances.LatLog.Semantics.NbE
 
 -- LatLog.WeakLatLog ("Weak Lattice Logic")
 open import Instances.LatLog.WeakLatLog.System
@@ -89,12 +90,11 @@ open import Instances.Maybe
 open import Instances.Err
 
 -- Simply-typed program calculus (based on LatLog)
--- with a strong equational theory modelled by coproducts
-open import Instances.LatLog.STPC.Calculus
-open import Instances.LatLog.STPC.Strong.Conversion
-open import Instances.LatLog.STPC.Strong.Semantics.Categorical
+open import Instances.STPC.Calculus
+open import Instances.STPC.Conversion
+open import Instances.STPC.Completeness
+open import Instances.STPC.Categorical.Semantics
 
--- with a weaker ("moderate") equational theory
-open import Instances.LatLog.STPC.Moderate.Conversion
-open import Instances.LatLog.STPC.Moderate.NbE
-open import Instances.LatLog.STPC.Moderate.Semantics.Categorical
+-- STPC with a stronger equational theory
+open import Instances.STPC.Strong.Conversion
+open import Instances.STPC.Strong.Categorical.Semantics

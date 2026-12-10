@@ -1,12 +1,12 @@
 {-# OPTIONS --safe --without-K #-}
 
-module Instances.LatLog.STPC.Moderate.Semantics.Categorical where
+module Instances.STPC.Categorical.Semantics where
 
 open import Categories.Category.Cartesian
 open import Categories.Category.Cocartesian
 
-open import Instances.LatLog.STPC.Calculus
-open import Instances.LatLog.STPC.Moderate.Conversion
+open import Instances.STPC.Calculus
+open import Instances.STPC.Conversion
 
 import Relation.Binary.Reasoning.Setoid as EqReasoning
 

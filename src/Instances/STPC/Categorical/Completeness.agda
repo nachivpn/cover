@@ -5,17 +5,17 @@
 -- especially that `⟦ a ⟧ ≡ a` in the term model
 --
 
-module Instances.LatLog.STPC.Strong.Semantics.Completeness where
+module Instances.STPC.Categorical.Completeness where
 
 open import Init
 {-# BUILTIN REWRITE _≡_ #-}
 
-open import Categories.Category.Cartesian 
+open import Categories.Category.Cartesian
 open import Categories.Category.Cocartesian
-    
-open import Instances.LatLog.STPC.Calculus
-open import Instances.LatLog.STPC.Strong.Conversion
-open import Instances.LatLog.STPC.Strong.Semantics.Categorical
+
+open import Instances.STPC.Calculus
+open import Instances.STPC.Conversion
+open import Instances.STPC.Categorical.Semantics
 
 import Relation.Binary.Reasoning.Setoid as EqReasoning
 
@@ -144,9 +144,6 @@ project₂ = red-×2
 ¡ : 𝟘 ∼> a
 ¡ = abort v0ᵗ
 
-¡-unique : (t : 𝟘 ∼> a) → ¡ ≈ t
-¡-unique t = ≈-trans (≈-sym (eta-𝟘 t v0ᵗ)) (⟨-⟩-unit-right 𝟘 t)
-
 i₁ : a ∼> a + b
 i₁ = inl v0ᵗ
 
@@ -162,42 +159,34 @@ inject₁ = ≈-trans (red-+1 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
 inject₂ : [ t , u ] ∘ i₂ ≈ u
 inject₂ = ≈-trans (red-+2 v0ᵗ _ _) (⟨-⟩-unit-right _ _)
 
-+-unique : u ∘ i₁ ≈ t → u ∘ i₂ ≈ t' → [ t , t' ] ≈ u
-+-unique {u = u} p q = ≈-trans (con-match ≈-refl (≈-sym p) (≈-sym q))
-  (≈-trans (≈-sym (eta-+ u v0ᵗ)) (⟨-⟩-unit-right _ _))
-
-𝒯-cocartesian : Cocartesian 𝒯
-𝒯-cocartesian = record
-  { initial    = record
-    { ⊥            = 𝟘
-    ; ⊥-is-initial = record
-      { ¡        = ¡
-      ; ¡-unique = ¡-unique
-      }
-    }
-  ; coproducts = record
-    { coproduct = λ {a} {b} → record
-      { A+B     = a + b
-      ; i₁      = i₁
-      ; i₂      = i₂
-      ; [_,_]   = [_,_]
-      ; inject₁ = inject₁
-      ; inject₂ = inject₂
-      ; unique  = +-unique
-      }
-    }
-  }
-
 ------------------
 -- Completeness --
 ------------------
 
-ℳᵀ : StrongSTPCModel 0ℓ
+ℳᵀ : STPCModel _
 ℳᵀ = record
-  { 𝒞             = 𝒯
-  ; 𝒞-cartesian   = 𝒯-cartesian
-  ; 𝒞-cocartesian = 𝒯-cocartesian
-  ; Vι            = 𝕡
+  { 𝒞           = 𝒯
+  ; 𝒞-cartesian = 𝒯-cartesian
+  ; 𝟘'    = 𝟘
+  ; ¡     = ¡
+  ; _+'_ = _+_
+  ; i₁    = i₁
+  ; i₂    = i₂
+  ; [_,_] = [_,_]
+  ; []-cong₂   = λ p q → con-match ≈-refl p q
+  ; exp-𝟘′     = exp-𝟘 v0ᵗ
+  ; per-𝟘-𝟘′   = per-𝟘-𝟘
+  ; per-𝟘-×1′  = per-𝟘-×1
+  ; per-𝟘-×2′  = per-𝟘-×2
+  ; per-𝟘-+′  = per-𝟘-+
+  ; exp-+′    = exp-+ v0ᵗ
+  ; red-+1′   = inject₁
+  ; red-+2′   = inject₂
+  ; per-+-𝟘′  = per-+-𝟘
+  ; per-+-×1′ = per-+-×1
+  ; per-+-×2′ = per-+-×2
+  ; per-+-+′ = per-+-+
+  ; Vι         = 𝕡
   }
 
 open Interpretation ℳᵀ using (⟦_⟧ ; ⟦_⟧ᶜ ; evalVar ; eval)
@@ -217,7 +206,7 @@ open Interpretation ℳᵀ using (⟦_⟧ ; ⟦_⟧ᶜ ; evalVar ; eval)
 ↑ᶜ (Γ `, a) = pair (wkTm freshWk (↑ᶜ Γ)) v0ᵗ
 
 quot : (⟦ Γ ⟧ᶜ ∼> ⟦ a ⟧) → Tm Γ a
-quot {Γ} = substTm [ ↑ᶜ Γ ]ˢ    
+quot {Γ} = substTm [ ↑ᶜ Γ ]ˢ
 
 --
 -- Every term is equivalent to its
@@ -253,16 +242,16 @@ traceVar {Γ `, b} {a} (succ {.Γ} {.a} {.b} x)
         [ pair (wkTm freshWk (↑ᶜ Γ)) v0ᵗ ]ˢ
         (substTm [ fst  v0ᵗ ]ˢ (evalVar x))
       ∎
-      
+
 trace : (t : Tm Γ a) → t ≈ quot (eval t)
-trace (var x)    = traceVar x
-trace unit       = exp-𝟙 unit
-trace (abort t)  = con-abort (trace t)
-trace (pair t u) = con-pair (trace t) (trace u)
-trace (fst t)    = con-fst (trace t)
-trace (snd t)    = con-snd (trace t)
-trace (inl t)    = con-inl (trace t)
-trace (inr t)    = con-inr (trace t)
+trace (var x)         = traceVar x
+trace unit            = exp-𝟙 unit
+trace (abort t)       = con-abort (trace t)
+trace (pair t u)      = con-pair (trace t) (trace u)
+trace (fst t)         = con-fst (trace t)
+trace (snd t)         = con-snd (trace t)
+trace (inl t)         = con-inl (trace t)
+trace (inr t)         = con-inr (trace t)
 trace (match s t₁ t₂) = con-match (trace s) (trace t₁) (trace t₂)
 
 completeness : CatCompleteness

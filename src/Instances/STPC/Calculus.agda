@@ -1,6 +1,6 @@
 {-# OPTIONS --safe --without-K #-}
 
-module Instances.LatLog.STPC.Calculus where
+module Instances.STPC.Calculus where
 
 open import Init
     

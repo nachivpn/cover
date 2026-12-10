@@ -8,5 +8,5 @@ open import EverythingSafe
 --
 -- Uses `--rewriting` extension
 --
-open import Instances.LatLog.STPC.Strong.Semantics.Completeness
-open import Instances.LatLog.STPC.Moderate.Semantics.Completeness
+open import Instances.STPC.Categorical.Completeness
+open import Instances.STPC.Strong.Categorical.Completeness

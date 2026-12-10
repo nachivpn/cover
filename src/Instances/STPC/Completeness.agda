@@ -1,8 +1,8 @@
-{-# OPTIONS --safe #-}
+{-# OPTIONS --safe --without-K #-}
 
-module Instances.LatLog.STPC.Moderate.Completeness where
+module Instances.STPC.Completeness where
 
-open import Instances.LatLog.STPC.Calculus
+open import Instances.STPC.Calculus
 
 open import Function using (_∘_)
 open import Data.Empty using (⊥ ; ⊥-elim)
@@ -15,19 +15,21 @@ open import Relation.Binary.PropositionalEquality using (_≡_)
   ; cong to ≡-cong ; cong₂ to ≡-cong₂ ; subst to ≡-subst)
 open import Relation.Binary.PropositionalEquality.Properties
   using () renaming (isEquivalence to ≡-equiv)
-open import Instances.LatLog.STPC.Moderate.Conversion
-open import Instances.LatLog.STPC.Moderate.Semantics.Categorical
+open import Instances.STPC.Conversion
+open import Instances.STPC.Categorical.Semantics
 
 open import Family.Base Ctx
 open import Family.CartesianClosure Ctx hiding (apply)
 open import Family.Cocartesian Ctx
+open import Family.Monad Ctx
+
+open _→̇_
 
 --------------------------------
 -- Base interaction structure --
 --------------------------------
 
 open import Family.InteractionSystem Ctx
-open import Family.Monad Ctx
 
 data ℙ : Ctx → Set where
   abort : Γ ⊢ 𝟘 → ℙ Γ
@@ -75,32 +77,30 @@ Tm' a = record
   ; ≋-equiv = λ _ → ≡-equiv
   }
 
-open _→̇_
+private
+  collect : K (Tm' a) Γ → Tm Γ a
+  collect (return t)
+    = t
+  collect (branch (abort t) _)
+    = abort t
+  collect (branch (match t) h)
+    = match t (collect (h (inj₁ tt))) (collect (h (inj₂ tt)))
+
+  collect-pres-≋ : Pres-≋ (𝒦' (Tm' a)) (Tm' a) collect
+  collect-pres-≋ (return t)
+    = t
+  collect-pres-≋ (branch (abort t) h)
+    = ≡-refl
+  collect-pres-≋ (branch (match t) h)
+    = ≡-cong₂ (match t)
+      (collect-pres-≋ (h (inj₁ tt)))
+      (collect-pres-≋ (h (inj₂ tt)))
 
 collect' : 𝒦' (Tm' a) →̇ Tm' a
-collect' .fun (return t)
-  = t
-collect' .fun (branch (abort t) _)
-  = abort t
-collect' .fun (branch (match t) h)
-  = match t (collect' .apply (h (inj₁ tt))) (collect' .apply (h (inj₂ tt)))
-collect' .pres-≋ (return t)
-  = t
-collect' .pres-≋ (branch (abort t) h)
-  = ≡-refl
-collect' .pres-≋ (branch (match t) h)
-  = ≡-cong₂ (match t)
-    (collect' .pres-≋ (h (inj₁ tt)))
-    (collect' .pres-≋ (h (inj₂ tt)))
+collect' .fun    = collect
+collect' .pres-≋ = collect-pres-≋
 
-Tm₊ : Ty → Algebra
-Tm₊ a = record
-  { A        = Tm' a
-  ; action   = collect'
-  ; commute  = proof-≈̇ collect'-commute
-  ; identity = proof-≈̇ (λ {w} _ → ≡-refl)
-  }
-  where
+private
   collect'-commute : (m : K (𝒦' (Tm' a)) Γ)
     → (collect' ∘' 𝒦-map collect') .apply m ≡ (collect' ∘' 𝒦-join) .apply m
   collect'-commute (return x)
@@ -111,7 +111,15 @@ Tm₊ a = record
     = ≡-cong₂ (match t)
         (collect'-commute (h (inj₁ tt)))
         (collect'-commute (h (inj₂ tt)))
-
+        
+Tm₊ : Ty → Algebra
+Tm₊ a = record
+  { A        = Tm' a
+  ; action   = collect'
+  ; commute  = proof-≈̇ collect'-commute
+  ; identity = proof-≈̇ (λ {w} _ → ≡-refl)
+  }
+  
 𝒩 : MonadAlgebraModel _
 𝒩 = record
   { 𝒞 = 𝒲̂
