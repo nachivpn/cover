@@ -171,6 +171,10 @@ record CKAlgebra : Set₂ where
     -- enables validation of "◻ (φ → ψ) → (◇ φ → ◇ ψ)"
     ◻x∧◇y≤◇⟨x∧y⟩ : {x y : Carrier} → ◻ x ∧ ◇ y ≤ ◇ (x ∧ y)
 
+--
+-- An smaller formulation of `GCAlgebra` is in Dzik et al (2010):
+-- "Intuitionistic Propositional Logic with Galois Connections"
+--
 record GCAlgebra : Set₂ where
 
   field
